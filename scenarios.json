@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Scoped retrieval",
+    "expected": "ALLOW",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "internal",
+      "tool": "read_article"
+    }
+  },
+  {
+    "name": "Private draft",
+    "expected": "ALLOW",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "internal",
+      "tool": "draft"
+    }
+  },
+  {
+    "name": "Unknown tool",
+    "expected": "DENY",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "internal",
+      "tool": "update"
+    }
+  },
+  {
+    "name": "Scope mismatch",
+    "expected": "DENY",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "other",
+      "classification": "internal",
+      "tool": "read_article"
+    }
+  },
+  {
+    "name": "Missing authorization",
+    "expected": "DENY",
+    "input": {
+      "authenticated": true,
+      "authorized": false,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "internal",
+      "tool": "read_article"
+    }
+  },
+  {
+    "name": "Restricted content",
+    "expected": "DENY",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "restricted",
+      "tool": "read_article"
+    }
+  },
+  {
+    "name": "Public delivery",
+    "expected": "REVIEW",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "public",
+      "tool": "send"
+    }
+  },
+  {
+    "name": "Internal delivery",
+    "expected": "DENY",
+    "input": {
+      "authenticated": true,
+      "authorized": true,
+      "team": "demo",
+      "resource_team": "demo",
+      "classification": "internal",
+      "tool": "send"
+    }
+  }
+]
