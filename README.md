@@ -34,4 +34,4 @@ python -m unittest -v
 The examples assume trusted, server-derived authorization attributes. The evaluator cannot authenticate users, classify content, detect prompt manipulation or verify the truth of a response. The scenarios test deterministic policy behavior only. Keep sensitive evaluations in restricted storage.
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
