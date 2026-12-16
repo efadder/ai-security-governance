@@ -1,0 +1,56 @@
+{
+  "project": "AI Agent Security Gateway",
+  "input_sha256": "63a1503278f0c43d5078a7bb20fd783435836dda523e3dc262696827e20c78a3",
+  "decisions": [
+    {
+      "status": "review",
+      "subject": "No approval",
+      "evidence": "Human approval required",
+      "action": "Route the exact payload to an independent reviewer.",
+      "owner": "AI platform",
+      "metrics": {
+        "request_sha256": "9d997a26951b47db26682a6fd9c2d4bc733f2e2f703065e52e0a3b1b52cf9f8d"
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "Modified draft",
+      "evidence": "Request changed, approval invalid or outside its time window",
+      "action": "Stop delivery and review the grant or request.",
+      "owner": "AI platform",
+      "metrics": {
+        "request_sha256": "c668b23ecb8e09c72ab3074dc59b2e2e4b18f2f870fab9679c79d8bb2ec0b99d"
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Permitted action",
+      "evidence": "Consumed an independent approval for this exact request",
+      "action": "Record the decision. No external action is performed.",
+      "owner": "AI platform",
+      "metrics": {
+        "request_sha256": "9d997a26951b47db26682a6fd9c2d4bc733f2e2f703065e52e0a3b1b52cf9f8d"
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "Replay",
+      "evidence": "Unknown or already consumed ticket",
+      "action": "Stop delivery and review the grant or request.",
+      "owner": "AI platform",
+      "metrics": {
+        "request_sha256": "9d997a26951b47db26682a6fd9c2d4bc733f2e2f703065e52e0a3b1b52cf9f8d"
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "Other tenant",
+      "evidence": "Identity, tool or object boundary failed",
+      "action": "Stop delivery and review the grant or request.",
+      "owner": "AI platform",
+      "metrics": {
+        "request_sha256": "cd8306826c10181a9c839bc84c0b5b35c5a8e9dfea10304dce9d5ded504efdbb"
+      }
+    }
+  ]
+}

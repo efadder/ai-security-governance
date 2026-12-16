@@ -1,0 +1,115 @@
+{
+  "grants": {
+    "support": {
+      "team": "blue",
+      "tools": [
+        "read",
+        "deliver"
+      ]
+    }
+  },
+  "objects": {
+    "case-31": {
+      "team": "blue",
+      "label": "public"
+    },
+    "case-44": {
+      "team": "red",
+      "label": "public"
+    }
+  },
+  "recipients": [
+    "demo@example.invalid"
+  ],
+  "reviewers": [
+    "supervisor"
+  ],
+  "approvals": [
+    {
+      "ticket": "D1",
+      "reviewer": "supervisor",
+      "issued": 100,
+      "expires": 140,
+      "approved": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-31",
+        "recipient": "demo@example.invalid",
+        "body": "Approved excerpt"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "No approval",
+      "time": 101,
+      "principal": "support",
+      "ticket": null,
+      "request": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-31",
+        "recipient": "demo@example.invalid",
+        "body": "Approved excerpt"
+      }
+    },
+    {
+      "id": "Modified draft",
+      "time": 102,
+      "principal": "support",
+      "ticket": "D1",
+      "request": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-31",
+        "recipient": "demo@example.invalid",
+        "body": "Different text"
+      }
+    },
+    {
+      "id": "Permitted action",
+      "time": 103,
+      "principal": "support",
+      "ticket": "D1",
+      "request": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-31",
+        "recipient": "demo@example.invalid",
+        "body": "Approved excerpt"
+      }
+    },
+    {
+      "id": "Replay",
+      "time": 104,
+      "principal": "support",
+      "ticket": "D1",
+      "request": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-31",
+        "recipient": "demo@example.invalid",
+        "body": "Approved excerpt"
+      }
+    },
+    {
+      "id": "Other tenant",
+      "time": 105,
+      "principal": "support",
+      "ticket": "D1",
+      "request": {
+        "actor": "support",
+        "team": "blue",
+        "tool": "deliver",
+        "resource": "case-44",
+        "recipient": "demo@example.invalid",
+        "body": "Approved excerpt"
+      }
+    }
+  ]
+}
