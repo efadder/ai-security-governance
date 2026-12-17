@@ -9,16 +9,37 @@ def digest(request):
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
+def require_list(values):
+    if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
+        raise ValueError("Expected an explicit list of nonblank identifiers")
+
+
 def evaluate(data):
+    require_list(data["reviewers"])
+    require_list(data["recipients"])
+    for grant in data["grants"].values():
+        require_list(grant["tools"])
     grants, objects = data["grants"], data["objects"]
     approvals = {}
     for approval in data["approvals"]:
         ticket = approval["ticket"]
-        if not ticket or ticket in approvals:
+        if (type(approval["issued"]) is not int or type(approval["expires"]) is not int
+                or approval["issued"] >= approval["expires"]
+                or ("revoked_at" in approval and type(approval["revoked_at"]) is not int)):
+            raise ValueError("Invalid approval interval or revocation tick")
+        if not isinstance(ticket, str) or not ticket.strip() or ticket in approvals:
             raise ValueError("Expected unique approval tickets")
         approvals[ticket] = approval
-    used, rows = set(), []
+    used, rows, seen = set(), [], set()
+    previous = None
     for event in data["events"]:
+        tick = event["time"]
+        if type(tick) is not int or (previous is not None and tick < previous):
+            raise ValueError("Replay requires nondecreasing integer ticks")
+        if not isinstance(event["id"], str) or not event["id"].strip() or event["id"] in seen:
+            raise ValueError("Expected unique event IDs")
+        seen.add(event["id"])
+        previous = tick
         request = event["request"]
         key = digest(request)
         actor, team, tool = (request.get(k) for k in ("actor", "team", "tool"))
@@ -41,6 +62,8 @@ def evaluate(data):
                 status, why = "review", "Human approval required"
             elif not approval or ticket in used:
                 why = "Unknown or already consumed ticket"
+            elif "revoked_at" in approval and tick >= approval["revoked_at"]:
+                why = "Approval revoked"
             elif (approval["reviewer"] == actor or approval["reviewer"] not in data["reviewers"]
                   or not approval["issued"] <= event["time"] < approval["expires"]
                   or digest(approval["approved"]) != key):

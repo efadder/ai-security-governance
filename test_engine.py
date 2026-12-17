@@ -25,3 +25,26 @@ class Decisions(unittest.TestCase):
         d = example()
         d["events"][0]["request"] = dict(actor="support", team="blue", tool="read", resource="case-31")
         self.assertEqual(evaluate(d)[0]["status"], "clear")
+
+    def test_revocation_at_action_time_is_effective(self):
+        d = example()
+        d["approvals"][0]["revoked_at"] = 103
+        row = evaluate(d)[2]
+        self.assertEqual((row["status"], row["evidence"]), ("hold", "Approval revoked"))
+        d["approvals"][0]["revoked_at"] = 104
+        self.assertEqual(evaluate(d)[2]["status"], "clear")
+
+    def test_lists_cannot_be_strings(self):
+        for field in ("recipients", "reviewers", "tools"):
+            d = example()
+            scope = d["grants"]["support"] if field == "tools" else d
+            scope[field] = ",".join(scope[field])
+            with self.assertRaises(ValueError):
+                evaluate(d)
+
+    def test_time_and_event_identity(self):
+        for change in ({"time": True}, {"time": 100}, {"id": "No approval"}):
+            d = example()
+            d["events"][2].update(change)
+            with self.assertRaises(ValueError):
+                evaluate(d)
