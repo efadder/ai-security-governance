@@ -6,6 +6,42 @@
 
 Replay a customer support workflow. The broker checks a trusted principal and resource catalog, matches the full request to a human decision and consumes a valid approval exactly once within the replay. It records a digest instead of copying the message into the report.
 
+[Guia em português](GUIA.md) · [Before](examples/input.json) · [Retest](examples/retest.json) · [Measurement code](impact.py)
+
+## Impact and retest
+
+An approval references article-v1 while the current object is article-v2. The payload is unchanged. The previously permitted delivery is blocked and three requests encounter the version check.
+
+| Measure | Before | Retest |
+|---|---|---|
+| Permitted simulated deliveries | 1 | 0 |
+| Requests blocked on revision mismatch | 0 | 3 |
+| Requests awaiting approval | 1 | 1 |
+
+**Decision rule.** Bind approval to the exact request and resource revision. Stop delivery when the approved version differs from the current one.
+
+Run the following from the repository root with Python 3.11 or later. The core demo uses the standard library and synthetic inputs. No sign-in or package installation is needed.
+
+```sh
+python run.py --check
+python retest.py
+python -m unittest discover -v
+```
+
+Open `local/retest/index.html` to inspect the differences, owners and next actions. The accompanying `comparison.json` contains both input hashes, the measures, the changed records and the complete second evaluation. Hold and review outcomes can be expected in a successful test.
+
+### Repeat with your own scenario
+
+Supply ordered events and independently prepared broker state. Pair `objects[resource].revision` with `approvals[].resource_revision` using exact, nonblank string IDs. When neither is supplied the legacy sample checks only the request digest and other policy conditions. No tool executes.
+
+Copy both samples to a private working directory. Retain the same identifiers and scope, change one assumption and run the command below from this repository. The paths are examples for files in the ignored `local/` directory.
+
+```sh
+python retest.py --before local/before.json --after local/after.json --out local/review
+```
+
+Replay the same event sequence. Change the broker state separately. Rows match by exact decision subject. A renamed or missing subject requires reconciliation. A changed status alone cannot establish remediation. The command exits 0 after generating a comparison or 2 on an input or execution error. Only consume output from a successful run. Files are replaced individually, so an interrupted run may leave different generations in the folder.
+
 ## Decision experiment
 
 **What if a reviewer revokes an approval during the replay?** The approved payload and the actor stay the same. Revoking the ticket at the exact delivery tick blocks it. Revoking it later preserves the prior decision. Every replay is held.
@@ -19,14 +55,10 @@ Replay a customer support workflow. The broker checks a trusted principal and re
 
 Run [experiment.py](experiment.py) to reproduce the table using only the included sample. The [contract tests](test_contract.py) compare its output with this page.
 
-## Try it offline
-
-Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
+## Inspect a single run
 
 ```sh
-python run.py --check
 python experiment.py
-python -m unittest discover -v
 python run.py
 ```
 
@@ -52,7 +84,7 @@ Optional revoked_at is the first invalid integer tick. Event IDs must be unique 
 
 The fixture bundles trusted state and untrusted proposals for reproducibility. In a real integration, authenticate the principal outside the model, store approvals separately and atomically consume them in durable storage. Times are integer ticks. No actual tool or LLM is invoked. The label belongs to the resource, so free text still needs independent inspection.
 
-Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
+The input limit is 16 MiB per JSON file. Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
 `--require-clear` returns 1 if any decision needs review or a hold. Invalid input, a reference mismatch or an I/O error returns 2. A clear decision applies only to the named check. This repository ships no scheduled jobs.
 

@@ -48,3 +48,19 @@ class Decisions(unittest.TestCase):
             d["events"][2].update(change)
             with self.assertRaises(ValueError):
                 evaluate(d)
+
+    def test_case_variant_does_not_count_as_independent_review(self):
+        d = example()
+        d["approvals"][0]["reviewer"] = "SUPPORT"
+        d["reviewers"].append("SUPPORT")
+        self.assertEqual(evaluate(d)[2]["status"], "hold")
+
+    def test_resource_revision_change_needs_another_approval(self):
+        d = example()
+        d["objects"]["case-31"]["revision"] = "r2"
+        d["approvals"][0]["resource_revision"] = "r1"
+        self.assertEqual(evaluate(d)[2]["status"], "hold")
+        del d["approvals"][0]["resource_revision"]
+        self.assertEqual(evaluate(d)[2]["status"], "hold")
+        d["approvals"][0]["resource_revision"] = "r2"
+        self.assertEqual(evaluate(d)[2]["status"], "clear")

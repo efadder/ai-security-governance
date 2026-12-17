@@ -64,7 +64,12 @@ def evaluate(data):
                 why = "Unknown or already consumed ticket"
             elif "revoked_at" in approval and tick >= approval["revoked_at"]:
                 why = "Approval revoked"
-            elif (approval["reviewer"] == actor or approval["reviewer"] not in data["reviewers"]
+            elif (("revision" in resource or "resource_revision" in approval)
+                  and (not isinstance(resource.get("revision"), str)
+                       or not resource["revision"].strip()
+                       or approval.get("resource_revision") != resource["revision"])):
+                why = "Resource revision changed or missing"
+            elif (approval["reviewer"].strip().casefold() == actor.strip().casefold() or approval["reviewer"] not in data["reviewers"]
                   or not approval["issued"] <= event["time"] < approval["expires"]
                   or digest(approval["approved"]) != key):
                 why = "Request changed, approval invalid or outside its time window"
