@@ -1,5 +1,24 @@
 # AI Agent Security Gateway
 
+## What exactly did the reviewer approve?
+
+An analyst approves a summary of a model evaluation. The text stays identical. Someone reruns the experiment with a different dataset. Should the earlier approval still apply?
+
+| Change | Delivery | Replay |
+|---|---|---|
+| none | CLEAR | HOLD |
+| model | HOLD | HOLD |
+| dataset | HOLD | HOLD |
+| evaluation | HOLD | HOLD |
+| policy | HOLD | HOLD |
+| revocation | HOLD | HOLD |
+
+Run [`python model_review.py`](model_review.py) and [`python -m unittest test_model_review -v`](test_model_review.py). The experiment binds the broker's existing resource revision to a digest of four synthetic artifact IDs. Each row starts a fresh replay. Changing any one component requires a new review. A revoked ticket remains unusable.
+
+Use [a detection evaluation](https://github.com/efadder/microsoft-sentinel-detection-library/blob/main/BEHAVIOR.md) as an example of a report worth binding. This exercise assumes a trusted catalog. It cannot prove the reviewer saw the evidence, validate the model, authenticate a digest or prevent replay across processes. No delivery takes place.
+
+## Agent permissions
+
 **Can an agent reuse an approval after the message changes?**
 
 ![Sample outcomes](preview.svg)

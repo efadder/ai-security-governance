@@ -62,3 +62,7 @@ Registre a revisão do código, o escopo, os dois hashes de entrada, a decisão,
 - Para estudar um cenário isolado, rode `python run.py` e abra `local/index.html`. A opção `--require-clear` devolve 1 quando pelo menos uma decisão exige análise ou bloqueio. Essa regra inclui todas as alternativas do exemplo.
 
 Os arquivos gerados podem conter informações do cenário. Trabalhe com dados fictícios ou devidamente autorizados e minimizados. Mantenha entradas e saídas privadas fora do controle de versão.
+
+## A autorização ainda vale depois de trocar o modelo?
+
+Execute `python model_review.py`. Trocar apenas o conjunto de avaliação já impede a entrega simulada. Em `model_review.py`, compare a versão aprovada com a atual e rode `python -m unittest test_model_review -v`. Os hashes representam artefatos fictícios de um catálogo confiável. O exemplo não treina o modelo, não assina relatórios nem envia mensagens.
